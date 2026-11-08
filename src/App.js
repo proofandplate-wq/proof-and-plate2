@@ -762,6 +762,19 @@ const AboutPage = ({ setPage }) => (
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-07",
+    title:"Vintage Bourbon de Luxe 4 Year (Beam Era, 1988–1995)",
+    desc:"A Beam-era dusty flask of the original Bourbon de Luxe. A pleasant cherry nose, then a thin, watered-down palate. Fun to try for the history, but skip it.",
+    distillery:"The Bourbon de Luxe Distillery Co. (Frankfort & Clermont, KY)", style:"Bourbon", age:"4yr", abv:40, proof:80, paid:55,
+    ppScore:47, scores:{ nose:13, palate:12, finish:10, value:12 },
+    bestServed:{ kitchen:"works" },
+    nose:"Better than I expected. Chocolate-covered cherry, almost like Faygo cherry cola if you grew up in the Midwest, with a little leather. On a second tasting, the cherry was still there with a little butterscotch. Very light in color.",
+    palate:"Very light and watered down at 80 proof. It doesn't coat the glass or the palate. A little sweetness and cherry, a slightly medicinal, mineral quality, and a surprising hint of oak for a 4-year at 80 proof. That oak is the best thing it's doing.",
+    finish:"There is a finish, but it's short and faint, with a mineral, medicinal note and a little mint at the end.",
+    pairing:"",
+    verdict:"Skip It", tags:["Bourbon","Dusty","Vintage","Age Statement"],
+    body:"The original Bourbon de Luxe: Kentucky straight bourbon, 4 years old, 80 proof, in a 200 ml flask from The Bourbon de Luxe Distillery Co. of Frankfort and Clermont, Kentucky. Based on the bottle style, it was released between 1988 and 1995, during the years Jim Beam owned the brand. I won it on Unicorn Auctions for $55 before fees, about what I paid for each of the modern Bourbon de Luxe bottles, for a fraction of the volume.\n\nI bought it to compare against Rolling Fork's revival of the brand, and I tasted it twice. The modern label is embossed in gold and looks elevated. This one looks like something you'd grab at a gas station.\n\n## Verdict\n\nI'm glad I bought it. I wanted to see what this brand used to be, and this was one of the only vintage bottles I could find, and afford. Knowing it's Beam, it doesn't taste like Beam to me, but it tastes like something Beam would have been fine putting out. Outside of some Knob Creek, Beam isn't my profile.\n\nIt probably cost a few dollars new, and I don't think it has appreciated in the glass. I wouldn't even cook with it, since not enough whiskey character would come through in a dish. Wild Turkey 101 would cook better, and that's a bottle I'd actually enjoy drinking.\n\nFor comparison, the three modern Rolling Fork bottles scored 75 to 76. Skip this one, and pick up the revival instead.\n\n— PT" },
+
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-07",
     title:"Bourbon de Luxe 6 Year Single Barrel — Georgia Pick, Barrel HBB-264067",
     desc:"The most interesting nose in the Rolling Fork lineup, a bold, oak-driven finish, and a 125-proof single barrel for $60. Best at the table with a good steak.",
     distillery:"Undisclosed (Kentucky)", bottler:"Rolling Fork Spirits (Starlight Distillery)", style:"Bourbon", age:"6yr", abv:62.5, proof:125, paid:60,
