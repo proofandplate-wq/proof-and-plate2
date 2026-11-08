@@ -761,6 +761,19 @@ const AboutPage = ({ setPage }) => (
 // start a paragraph with "## " to make it a subheading.
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-07",
+    title:"Bourbon de Luxe 6 Year Single Barrel — Georgia Pick, Barrel HBB-264067",
+    desc:"The most interesting nose in the Rolling Fork lineup, a bold, oak-driven finish, and a 125-proof single barrel for $60. Best at the table with a good steak.",
+    distillery:"Undisclosed (Kentucky)", bottler:"Rolling Fork Spirits (Starlight Distillery)", style:"Bourbon", age:"6yr", abv:62.5, proof:125, paid:60,
+    ppScore:75, scores:{ nose:17, palate:16, finish:17, value:25 },
+    bestServed:{ table:"perfect", sipper:"works" },
+    nose:"I tasted this twice, two nights apart. The first night was savory, almost umami: char, black pepper, a little red chili flake, with faint dark chocolate, coffee, and something earthy underneath. The second night leaned sweeter, with vanilla, a little banana, and chocolate coming forward as it opened up. The most interesting nose of the lineup.",
+    palate:"Sweet up front with a nice mouthfeel. Plum, cherry, coffee, and a little cinnamon on the first night, with plenty of oak. At 125 proof it brings some heat, so give it a minute in the glass, and let it be your second or third pour rather than your first.",
+    finish:"Long, and this is where the char and oak take over. A bold, woody finish that doesn't need a thick, oily mouthfeel to carry it.",
+    pairing:"A good steak with some fat on it. The oak and spice stand right up to it.",
+    verdict:"Buy It", tags:["Bourbon","Single Barrel","Store Pick","Barrel Proof","NDP","Age Statement"],
+    body:"Bourbon de Luxe 6 Year Single Barrel, Kentucky straight bourbon at 125 proof. A Georgia pick selected by Ultimate Distributors, barrel HBB-264067, bottled at Starlight Distillery in Indiana. The label doesn't name the Kentucky distillery behind it. I paid $60.\n\nThis is the third Bourbon de Luxe single barrel I've had, and I've enjoyed them all. One of the others was a Spaghetti Western Imports pick from Astor Wines & Spirits in New York. I also loved the Bourbon de Luxe 8 Year small batch earlier this year. These don't sit on the shelf long, and when I see one, I grab it.\n\n## Verdict\n\nOn a second tasting, it wasn't quite as complex as I first read it, but it's bold, honest, and a great value. Plenty of $60 bourbons right now don't deliver this much.\n\nPeople speculate about the source: Bardstown, Green River, maybe Barton. To me it doesn't taste like Green River. But it really doesn't matter. With NDPs, you're along for the ride. If your palate lines up with whoever is picking the barrels, they'll keep finding good ones.\n\nI'd put this at the table with a good steak. Not a mixer. Buy it.\n\n— PT" },
+
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-06",
     title:"Rolling Fork REWCO 6 Year Rye, Barrel Strength — Batch 2026-01",
     desc:"Tasted twice: a chocolate-cherry nose one night, crème brûlée and butterscotch the next. A sweet, oak-forward rye, and a barrel-strength 6-year for $60.",
