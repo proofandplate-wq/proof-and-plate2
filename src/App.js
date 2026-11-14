@@ -762,6 +762,19 @@ const AboutPage = ({ setPage }) => (
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-13",
+    title:"Old Dominick 8 Year Reserve Bourbon",
+    desc:"Red Hots cinnamon on the nose, sweetness straight into leather on the palate, and a deep oak-and-tobacco finish. An 8-year bourbon for $60, and a shelf staple.",
+    distillery:"Old Dominick Distillery (Memphis, TN)", style:"Bourbon", age:"8yr", abv:50, proof:100, paid:59.99,
+    ppScore:81, scores:{ nose:17, palate:20, finish:17, value:27 },
+    bestServed:{ sipper:"great", table:"great" },
+    nose:"Good cinnamon, almost like Red Hots, with subtle cocoa and coffee. Baking spice and cinnamon come through the most.",
+    palate:"Leads with sweetness, then goes straight to an incredibly pleasant leather note. The oak shows up toward the end of the palate and carries into the finish. Close to 100 proof is one of my favorite places to be, when you get the flavor and complexity you'd expect at a much higher proof, and that's what this does. A very easy drinker with rich, bold flavors.",
+    finish:"Deep, rich oak, leather, and tobacco. A great finish, especially at 100 proof.",
+    pairing:"Bold enough to shine through with food at the table.",
+    verdict:"Buy It", tags:["Bourbon","Age Statement"],
+    body:"Old Dominick 8 Year Reserve, straight bourbon whiskey at 100 proof, distilled, aged, and bottled by Old Dominick in Memphis. It goes into the barrel at 110 proof, the same lower barrel-entry proof as their single barrels, which I like. I paid $59.99.\n\nMy previous Old Dominick reviews have all been single barrels, and they've all been hits for me. At their higher proof points, more of the complexity comes out. This isn't a single barrel. It's a blend, and it's a little different. Maybe not as bold as those picks, but what they've put together here is an incredibly pleasing profile.\n\n## Verdict\n\nValue is where this shines. $60 for an 8-year bourbon with this much flavor is a fantastic deal. It reminds me a little of Woodinville's 8, 9, and 10 year age series, which pack strong, complex flavor at 100 proof, but those go for $120 to $140.\n\nThis is going to be a shelf staple for me. If this is what we're starting to see as a regular release from Old Dominick, it's going to have a really large fan base.\n\nIt's great as a sipper and great at the table. You'll miss a little at the table, but it's bold enough to shine through with food. Buy it. Well done, Old Dominick.\n\n— PT" },
+
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-13",
     title:"Lasso Motel James Dean 13 Year Rye",
     desc:"Classic MGP rye with 13 years of char and richness, a thick, coating palate, and a finish that just keeps going. A sipper, and a really solid pour.",
     distillery:"MGP (Lawrenceburg, IN)", bottler:"Lasso Motel (Dallas, TX)", style:"Rye", age:"13yr", abv:56, proof:112, paid:125,
