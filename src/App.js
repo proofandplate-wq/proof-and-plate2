@@ -761,6 +761,19 @@ const AboutPage = ({ setPage }) => (
 // start a paragraph with "## " to make it a subheading.
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-13",
+    title:"Lasso Motel James Dean 13 Year Rye",
+    desc:"Classic MGP rye with 13 years of char and richness, a thick, coating palate, and a finish that just keeps going. A sipper, and a really solid pour.",
+    distillery:"MGP (Lawrenceburg, IN)", bottler:"Lasso Motel (Dallas, TX)", style:"Rye", age:"13yr", abv:56, proof:112, paid:125,
+    ppScore:80, scores:{ nose:18, palate:19, finish:19, value:24 },
+    bestServed:{ sipper:"perfect" },
+    nose:"Classic rye spice, with chocolate, coffee, spearmint, a little leather, and barrel char. Not the most complex nose, but exactly what I was hoping for. The wood and char tell you 13 years left its mark.",
+    palate:"A deep, smoky char that is just phenomenal. Sweetness hits the tip of the tongue first, then rye spice and black pepper, then oak and char at the end, with chocolate coming through too. You can taste the age in the richness. The mouthfeel is thick and coating, and at 112 proof it doesn't drink hot at all.",
+    finish:"Long and lingering, with a touch of mint at the end, not too much and not in a bad way. The best part of the bottle.",
+    pairing:"",
+    verdict:"Buy It", tags:["Rye","MGP","NDP","Age Statement"],
+    body:"Lasso Motel James Dean 13 Year Rye, 112 proof. Distilled in Indiana and bottled by Lasso Motel in Dallas, Texas. I believe it's the MGP 95% rye mash bill, one of my favorites. I paid $125.\n\nI've had Lasso Motel's American Light Whiskey store picks before and liked them, but this is my first 13-year rye. I've had a couple of 10- and 11-year ryes from Short Barrel, out of Georgia, that were fantastic, and this one blows them out of the water.\n\nIt's made as a tribute to James Dean, and the presentation is great: a black-and-white box with photos of Dean, and a Lasso Motel postcard tucked inside with Dean and his sports car on the front. The box says it lingers the way legends do, and the finish backs that up.\n\n## Verdict\n\nKudos to Lasso Motel. This is something unique and very well done.\n\nAt $125, it's about $10 a year, which is roughly the going rate. Some people think MGP isn't worth as much. I disagree. It's a fair price for what's in the glass.\n\nThis is a sipper. You can have it on the rocks if you want, but it doesn't need ice and doesn't want it. Sip it neat, not diluted, not mixed, and not with food. Just a really solid pour. Buy it.\n\n— PT" },
+
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-07",
     title:"Vintage Bourbon de Luxe 4 Year (Beam Era, 1988–1995)",
     desc:"A Beam-era dusty flask of the original Bourbon de Luxe. A pleasant cherry nose, then a thin, watered-down palate. Fun to try for the history, but skip it.",
