@@ -761,6 +761,19 @@ const AboutPage = ({ setPage }) => (
 // start a paragraph with "## " to make it a subheading.
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-18",
+    title:"Penelope Madagascar — Cooper Series, Batch 01",
+    desc:"A Cognac-cask-finished bourbon with a rich, buttery vanilla nose, a sweet, citrusy palate that coats well, and a proof point that backs up the flavor. A buy at $80.",
+    distillery:"MGP (Lawrenceburg, IN)", bottler:"Penelope Bourbon", style:"Bourbon, Cognac Cask Finish", age:"NAS", abv:49.5, proof:99, paid:79.99,
+    ppScore:77, scores:{ nose:17, palate:20, finish:17, value:23 },
+    bestServed:{ sipper:"perfect", table:"great", mixer:"great" },
+    nose:"Really pleasant. Vanilla, rich and buttery, like my wife's baking something in the kitchen. A little light oak and a little citrus, with very little ethanol.",
+    palate:"Opens with sweetness, then citrus and vanilla follow, with orange peel and a sweet earthiness. Light on the palate, but it coats well. Balanced and easy to drink.",
+    finish:"Not long, but long enough.",
+    pairing:"",
+    verdict:"Buy It", tags:["Bourbon","MGP","NDP","Cognac Finish","Finished"],
+    body:"Penelope Madagascar, the newest release in the Cooper Series: straight bourbon finished in Cognac casks, 99 proof, batch 01. Instead of Penelope's usual rose, the bottle has vanilla flowers on it. The label doesn't list the mash bill. I paid $79.99, and it just dropped in Georgia.\n\nI think Penelope is one of the best out there at finishing whiskey right now. Havana, Rio, Valencia, the Toasted line, Cigar Blend (I liked the first batch even though a lot of people didn't), and Project X have all been strong. The only one that didn't work for me was Riviera. The finishing wasn't bad; the profile just wasn't what I was looking for.\n\n## Verdict\n\nI'm not very knowledgeable about Cognac, but this is a very pleasant pour. Almost 100 proof is a good spot to be if you can back it up with flavor, and this does.\n\n$80 is a fair price. Penelope prices have been coming down, so once this is no longer brand new, I expect the value to get even better.\n\nIt's great as a sipper. The profile is strong enough to stand up to ice, and it would make a perfect elevated cocktail too. If I see another one, I'll grab it. Buy it.\n\n— PT" },
+
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-13",
     title:"Old Dominick 8 Year Reserve Bourbon",
     desc:"Red Hots cinnamon on the nose, sweetness straight into leather on the palate, and a deep oak-and-tobacco finish. An 8-year bourbon for $60, and a shelf staple.",
