@@ -762,6 +762,19 @@ const AboutPage = ({ setPage }) => (
 // bestServed only shows the categories you list; pairing only shows if filled in.
 const PP_REVIEWS = [
   { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-18",
+    title:"Barrell Bourbon Cigar Blend",
+    desc:"Bourbons aged 7.5 to 18 years from three states, finished in four kinds of casks. Vanilla, leather, and ripe strawberry on the nose, then bold oak and smoke. A masterclass in blending.",
+    distillery:"Undisclosed (KY, IN & TN)", bottler:"Barrell Craft Spirits (Louisville, KY)", style:"Bourbon, Multi-Cask Finish", age:"7.5–18yr blend", abv:55.6, proof:111.2, paid:80,
+    ppScore:86, scores:{ nose:21, palate:22, finish:18, value:25 },
+    bestServed:{ sipper:"perfect" },
+    nose:"Wow. There's a lot going on: vanilla, leather, caramel, an earthiness, and fruit like dark, ripe strawberries. A heck of a nose.",
+    palate:"A very unique profile. A sweetness that wraps around the tongue, then heavy oak and smoke, with bold caramel and apple. The flavors are intense enough that I don't think cigar smoke would knock them down at all.",
+    finish:"Bold and lasting, with the oak and smoke carrying through.",
+    pairing:"A cigar. It's built for one, and the flavors are strong enough to hold their own against the smoke.",
+    verdict:"Buy It", tags:["Bourbon","Blend","NDP","Cask Strength","Finished"],
+    body:"Barrell Bourbon Cigar Blend, cask strength at 111.2 proof. A blend of bourbons aged 7.5 to 18 years, distilled in Kentucky, Indiana, and Tennessee, then finished in Madeira, Armagnac, rum, and Hungarian oak casks. Bottled by Barrell Craft Spirits in Louisville. I paid $80.\n\nCigar blend is a style of finishing meant to pair a whiskey with a cigar, not a single brand. Joseph Magnus, Penelope, and Barrell all make one. I've had a lot of different cigar blends, and Joseph Magnus is still one of my favorites, but Barrell did a phenomenal job with this one.\n\n## Verdict\n\nThe blending here is so precise. Three states, ages up to 18 years, and four different finishing casks, and it all comes together. It's a masterclass in blending.\n\nAt $80, that's a great value for what this is.\n\nBuy it, and sip it neat. I'm going to revisit it with a cigar, but I can already see how well it would complement one.\n\n— PT" },
+
+  { type:"review", cat:"Reviews", time:"3 min read", featured:false, date:"2026-11-18",
     title:"Penelope Madagascar — Cooper Series, Batch 01",
     desc:"A Cognac-cask-finished bourbon with a rich, buttery vanilla nose, a sweet, citrusy palate that coats well, and a proof point that backs up the flavor. A buy at $80.",
     distillery:"MGP (Lawrenceburg, IN)", bottler:"Penelope Bourbon", style:"Bourbon, Cognac Cask Finish", age:"NAS", abv:49.5, proof:99, paid:79.99,
