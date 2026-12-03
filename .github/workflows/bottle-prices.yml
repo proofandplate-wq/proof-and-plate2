@@ -1,0 +1,45 @@
+name: Refresh bottle prices
+
+# Rebuilds public/data/bottle-prices.json from the control states' official price lists.
+# Runs on the 2nd of every month; quarterly states simply repeat until their next list is posted.
+# If any state can't be fetched, its last good data is kept, the rest still updates,
+# and the run is marked failed so GitHub emails a notice.
+on:
+  schedule:
+    - cron: '41 10 2 * *'      # 2nd of each month, ~6:41 AM Eastern
+  workflow_dispatch:
+  push:
+    branches: [bottle-prices]  # lets the preview branch run before it is merged
+    paths: ['pricing/*.py', '.github/workflows/bottle-prices.yml']
+
+permissions:
+  contents: write
+
+concurrency: bottle-prices
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r pricing/requirements.txt && python -m playwright install --with-deps chromium
+      - name: Build prices
+        id: build
+        run: python pricing/build.py
+        continue-on-error: true
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/bottle-prices.json pricing/cache pricing/history.json
+          if git diff --cached --quiet; then echo "No changes"; else
+            git commit -m "Refresh bottle prices ($(date -u +%Y-%m-%d))" && git push
+          fi
+      - name: Report failed states
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "One or more states could not be refreshed; their previous data was kept. See the Build prices step."
+          exit 1
