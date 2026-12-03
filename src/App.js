@@ -220,6 +220,7 @@ const Nav = ({ page, setPage }) => {
     { id:"tools",   label:"Tools" },
     { id:"blog",    label:"Blog" },
     { id:"reviews", label:"Reviews" },
+    { id:"prices",  label:"Bottle Prices" },
     { id:"submit",  label:"Submit a Review" },
     { id:"contact", label:"Contact" },
   ];
@@ -315,7 +316,7 @@ const Footer = ({ setPage }) => (
           </p>
         </div>
         {[
-          { title:"Navigate", links:[["Home","home"],["About","about"],["Tools","tools"],["Blog","blog"],["Reviews","reviews"],["Submit a Review","submit"],["Contact","contact"]] },
+          { title:"Navigate", links:[["Home","home"],["About","about"],["Tools","tools"],["Blog","blog"],["Reviews","reviews"],["Bottle Prices","prices"],["Submit a Review","submit"],["Contact","contact"]] },
           { title:"Tools", links:[["Whiskey Sommelier","tools"],["Mashbill Reference","tools"],["Food Pairing Wheels","tools"],["Herb & Spice Wheels","tools"]] },
           { title:"Learn", links:[["Bourbon 101","blog"],["Scotch Regions","blog"],["Mashbill Science","blog"],["Pairing Principles","blog"]] },
         ].map(col => (
@@ -4615,6 +4616,196 @@ const crCountLine = (n) => `Based on ${n} review${n === 1 ? "" : "s"}`;
 // ═══════════════════════════════════════════════════════════════════════════════
 // REVIEWS PAGE — P&P Reviews / Community Reviews / Leave a Review
 // ═══════════════════════════════════════════════════════════════════════════════
+// ─── BOTTLE PRICES ────────────────────────────────────────────────────────────
+// Data: public/data/bottle-prices.json, rebuilt monthly by .github/workflows/bottle-prices.yml
+// from official control-state price lists (see pricing/build.py).
+const PRICE_STYLES = ["All","Bourbon","Rye","Wheat","Tennessee","Scotch","Irish","Japanese","Canadian","Other"];
+const PRICE_KIND = { retail:"State store shelf price", minimum:"State-set minimum shelf price", wholesale:"State price to retailers" };
+const fmt$ = (v) => v == null ? "—" : `$${v.toLocaleString("en-US",{ minimumFractionDigits:2, maximumFractionDigits:2 })}`;
+const fmtSize = (ml) => ml >= 1000 ? `${(ml/1000).toString().replace(/\.0+$/,"")}L` : `${ml}ml`;
+const fmtMonth = (iso) => {
+  if (!iso) return "";
+  if (!/^\d{4}-\d\d/.test(iso)) return iso;
+  const [y,m,d] = iso.split("-").map(Number);
+  return new Date(y, m-1, d||1).toLocaleDateString("en-US", d ? { month:"short", day:"numeric", year:"numeric" } : { month:"short", year:"numeric" });
+};
+const normQ = (s) => s.toLowerCase().replace(/['’.]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+
+const BottlePricesPage = () => {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [q, setQ] = useState("");
+  const [styleF, setStyleF] = useState("All");
+  const [size, setSize] = useState("750");
+  const [picks, setPicks] = useState(false);
+  const [sort, setSort] = useState("states");
+  const [open, setOpen] = useState(null);
+  const [limit, setLimit] = useState(40);
+
+  useEffect(() => {
+    fetch("/data/bottle-prices.json")
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => { d.products.forEach(p => { p._q = normQ(p.n); }); setData(d); })
+      .catch(() => setErr("Price data couldn't be loaded right now. Please try again shortly."));
+  }, []);
+  useEffect(() => { setLimit(40); setOpen(null); }, [q, styleF, size, picks, sort]);
+
+  const results = useMemo(() => {
+    if (!data) return [];
+    const words = normQ(q).split(" ").filter(Boolean);
+    let r = data.products.filter(p =>
+      (styleF === "All" || p.t === styleF) &&
+      (size === "all" || String(p.sz) === size) &&
+      (picks || !p.pk) &&
+      words.every(w => p._q.includes(w)));
+    const by = {
+      states: (a,b) => Object.keys(b.s).length - Object.keys(a.s).length || a.n.localeCompare(b.n),
+      low:    (a,b) => a.md - b.md,
+      high:   (a,b) => b.md - a.md,
+      name:   (a,b) => a.n.localeCompare(b.n),
+    }[sort];
+    return [...r].sort(by);
+  }, [data, q, styleF, size, picks, sort]);
+
+  const src = data ? data.sources : {};
+  const chip = (active) => ({ padding:"6px 14px", borderRadius:"20px", border:`1px solid ${active?C.gold:C.border}`, background:active?C.gold:"transparent", color:active?C.forestDk:C.textMid, ...styles.body, fontSize:"14px", fontWeight:active?600:400, cursor:"pointer" });
+  const sel = { padding:"8px 10px", border:`1px solid ${C.border}`, borderRadius:"4px", background:C.ivory, ...styles.body, fontSize:"14px", color:C.forestDk };
+
+  return (
+    <div style={{ paddingTop:"66px" }}>
+      <section className="paper-texture" style={{ background:C.forestDk, padding:"80px 28px 60px" }}>
+        <div style={{ maxWidth:"720px", margin:"0 auto", textAlign:"center" }}>
+          <div style={{ ...styles.mono, fontSize:"9px", letterSpacing:"0.3em", color:`${C.gold}90`, textTransform:"uppercase", marginBottom:"18px" }}>What Should It Cost?</div>
+          <h1 style={{ ...styles.heading, fontSize:"clamp(40px,6vw,60px)", fontWeight:"900", color:C.creamMid, marginBottom:"20px" }}>
+            Bottle <span style={{ color:C.gold, fontStyle:"italic" }}>Prices</span>
+          </h1>
+          <p style={{ ...styles.body, fontSize:"18px", color:`${C.creamMid}AA`, lineHeight:"1.7" }}>
+            In "control states" the state itself sets the shelf price, and it publishes those prices. We pull the official price lists every month and line them up, so you can see what a bottle really sells for before you pay a markup.
+          </p>
+        </div>
+      </section>
+
+      <section style={{ background:C.ivory, padding:"40px 20px 80px" }}>
+        <div style={{ maxWidth:"900px", margin:"0 auto" }}>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search a bottle, e.g. Eagle Rare, Lagavulin 16, Weller…"
+            style={{ width:"100%", padding:"14px 18px", fontSize:"18px", border:`1px solid ${C.borderDk}`, borderRadius:"6px", background:"#fff", color:C.forestDk, marginBottom:"16px" }}/>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:"8px", marginBottom:"14px" }}>
+            {PRICE_STYLES.map(s => <button key={s} onClick={()=>setStyleF(s)} style={chip(styleF===s)}>{s}</button>)}
+          </div>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:"14px", alignItems:"center", marginBottom:"22px", ...styles.body, fontSize:"14px", color:C.textMid }}>
+            <label>Size{" "}
+              <select value={size} onChange={e=>setSize(e.target.value)} style={sel}>
+                <option value="750">750ml</option><option value="700">700ml</option><option value="1000">1L</option>
+                <option value="1750">1.75L</option><option value="375">375ml</option><option value="all">All sizes</option>
+              </select>
+            </label>
+            <label>Sort{" "}
+              <select value={sort} onChange={e=>setSort(e.target.value)} style={sel}>
+                <option value="states">Most states listed</option><option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option><option value="name">Name</option>
+              </select>
+            </label>
+            <label style={{ display:"flex", alignItems:"center", gap:"6px", cursor:"pointer" }}>
+              <input type="checkbox" checked={picks} onChange={e=>setPicks(e.target.checked)}/> Include store picks / barrel selects
+            </label>
+          </div>
+
+          {err && <p style={{ ...styles.body, color:C.goldDk }}>{err}</p>}
+          {!data && !err && <p style={{ ...styles.body, color:C.textLight }}>Loading prices…</p>}
+          {data && (
+            <div style={{ ...styles.mono, fontSize:"10px", letterSpacing:"0.1em", textTransform:"uppercase", color:C.textLight, marginBottom:"10px" }}>
+              {results.length.toLocaleString()} bottle{results.length===1?"":"s"} · updated {fmtMonth(data.updated)}
+            </div>
+          )}
+
+          {results.slice(0, limit).map(p => {
+            const states = Object.entries(p.s);
+            const isOpen = open === p.id;
+            return (
+              <div key={p.id} style={{ background:"#fff", border:`1px solid ${isOpen?C.gold:C.border}`, borderRadius:"6px", marginBottom:"10px" }}>
+                <button onClick={()=>setOpen(isOpen?null:p.id)} style={{ width:"100%", background:"none", border:"none", textAlign:"left", padding:"16px 18px", display:"flex", justifyContent:"space-between", alignItems:"center", gap:"16px", cursor:"pointer" }}>
+                  <div style={{ minWidth:0 }}>
+                    <div style={{ ...styles.heading, fontSize:"17px", fontWeight:"700", color:C.forestDk, lineHeight:1.3 }}>{p.n}</div>
+                    <div style={{ ...styles.body, fontSize:"13px", color:C.textLight, marginTop:"3px" }}>
+                      {p.t} · {fmtSize(p.sz)}{p.pf ? ` · ${p.pf % 1 ? p.pf : Math.round(p.pf)} proof` : ""} · {states.length} state{states.length===1?"":"s"}
+                      {p.pk ? " · store pick" : ""}
+                    </div>
+                  </div>
+                  <div style={{ textAlign:"right", flexShrink:0 }}>
+                    <div style={{ ...styles.heading, fontSize:"19px", fontWeight:"700", color:C.goldDk }}>
+                      {p.lo === p.hi ? fmt$(p.lo) : `${fmt$(p.lo)} – ${fmt$(p.hi)}`}
+                    </div>
+                    {states.length > 2 && <div style={{ ...styles.body, fontSize:"12px", color:C.textLight }}>typical {fmt$(p.md)}</div>}
+                    {p.chg && <div style={{ ...styles.body, fontSize:"12px", color:p.chg>0?"#9a4b2f":C.forestTint }}>{p.chg>0?"▲":"▼"} {fmt$(Math.abs(p.chg))} since {fmtMonth(p.since)}</div>}
+                  </div>
+                </button>
+                {isOpen && (
+                  <div style={{ borderTop:`1px solid ${C.border}`, padding:"12px 18px 16px" }}>
+                    <table style={{ width:"100%", borderCollapse:"collapse", ...styles.body, fontSize:"14px" }}>
+                      <tbody>
+                        {states.sort((a,b)=>a[1][0]-b[1][0]).map(([st,[price,sale]]) => (
+                          <tr key={st} style={{ borderBottom:`1px solid ${C.creamMid}` }}>
+                            <td style={{ padding:"7px 0", color:C.forestDk }}>{src[st]?.name || st}</td>
+                            <td style={{ padding:"7px 8px", color:C.textLight, fontSize:"12px" }}>{src[st]?.kind === "minimum" ? "state minimum price" : ""}</td>
+                            <td style={{ padding:"7px 0", textAlign:"right", color:C.forestDk, fontWeight:600 }}>
+                              {sale ? <><span style={{ textDecoration:"line-through", color:C.textLight, fontWeight:400, marginRight:"8px" }}>{fmt$(price)}</span>{fmt$(sale)} <span style={{ fontSize:"11px", color:C.goldDk, fontWeight:400 }}>on sale</span></> : fmt$(price)}
+                            </td>
+                          </tr>
+                        ))}
+                        {p.ia && (
+                          <tr>
+                            <td style={{ padding:"7px 0", color:C.textMid }}>Iowa</td>
+                            <td style={{ padding:"7px 8px", color:C.textLight, fontSize:"12px" }}>state price to retailers · {p.ia[1].toLocaleString()} bottles sold last 30 days</td>
+                            <td style={{ padding:"7px 0", textAlign:"right", color:C.textMid }}>{fmt$(p.ia[0])}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                    <p style={{ ...styles.body, fontSize:"12px", color:C.textLight, marginTop:"10px", lineHeight:1.5 }}>
+                      Shelf prices before sales tax. The range and typical price use state store prices only; Iowa's figure is what the state charges stores, so it's shown separately.
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {results.length > limit && (
+            <div style={{ textAlign:"center", marginTop:"18px" }}>
+              <button onClick={()=>setLimit(limit+40)} className="btn-outline" style={{ padding:"10px 28px", background:"none", border:`1px solid ${C.gold}`, color:C.goldDk, ...styles.heading, fontSize:"14px", fontWeight:"700", borderRadius:"4px", cursor:"pointer" }}>Show more</button>
+            </div>
+          )}
+          {data && results.length === 0 && (
+            <p style={{ ...styles.body, fontSize:"16px", color:C.textMid, marginTop:"20px" }}>
+              No match. Try fewer words, "All sizes", or turning on store picks. Not every bottle is sold in a control state, and states abbreviate names differently.
+            </p>
+          )}
+
+          {data && (
+            <div style={{ marginTop:"48px", paddingTop:"24px", borderTop:`1px solid ${C.border}` }}>
+              <h2 style={{ ...styles.heading, fontSize:"20px", fontWeight:"700", color:C.forestDk, marginBottom:"10px" }}>Where these prices come from</h2>
+              <p style={{ ...styles.body, fontSize:"15px", color:C.textMid, lineHeight:1.7, marginBottom:"14px" }}>
+                Each price is copied from the state's own published list. We check for new lists every month; states that publish quarterly update when their next list comes out. Bottles are matched across states automatically, so the same bottle may occasionally show up twice under slightly different names. Prices in states like Georgia, where stores set their own prices, will vary.
+              </p>
+              <table style={{ width:"100%", borderCollapse:"collapse", ...styles.body, fontSize:"14px" }}>
+                <tbody>
+                  {Object.entries(src).map(([st, s]) => (
+                    <tr key={st} style={{ borderBottom:`1px solid ${C.creamMid}` }}>
+                      <td style={{ padding:"7px 0", color:C.forestDk }}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer" style={{ color:C.forestDk }}>{s.name}</a> : s.name}</td>
+                      <td style={{ padding:"7px 8px", color:C.textLight }}>{PRICE_KIND[s.kind]}</td>
+                      <td style={{ padding:"7px 8px", color:C.textLight }}>{s.cadence}</td>
+                      <td style={{ padding:"7px 0", textAlign:"right", color:s.stale?C.goldDk:C.textMid }}>{s.effective ? `Effective ${fmtMonth(s.effective)}` : ""}{s.stale ? " (couldn't refresh)" : ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
+
 const ReviewsPage = ({ setPage }) => {
   const [tab, setTab] = useState("pp");
   const [selectedReview, setSelectedReview] = useState(null);
@@ -5322,7 +5513,7 @@ export default function App() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
-  const pages = { home: HomePage, about: AboutPage, tools: ToolsPage, blog: BlogPage, reviews: ReviewsPage, submit: SubmitPage, contact: ContactPage };
+  const pages = { home: HomePage, about: AboutPage, tools: ToolsPage, blog: BlogPage, reviews: ReviewsPage, prices: BottlePricesPage, submit: SubmitPage, contact: ContactPage };
   const PageComponent = pages[page] || HomePage;
 
   return (
