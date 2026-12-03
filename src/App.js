@@ -4735,7 +4735,7 @@ const BottlePricesPage = () => {
                     <div style={{ ...styles.heading, fontSize:"19px", fontWeight:"700", color:C.goldDk }}>
                       {p.lo === p.hi ? fmt$(p.lo) : `${fmt$(p.lo)} – ${fmt$(p.hi)}`}
                     </div>
-                    {states.length > 2 && <div style={{ ...styles.body, fontSize:"12px", color:C.textLight }}>typical {fmt$(p.md)}</div>}
+                    {states.length > 2 && p.lo !== p.hi && <div style={{ ...styles.body, fontSize:"12px", color:C.textLight }}>typical {fmt$(p.md)}</div>}
                     {p.chg && <div style={{ ...styles.body, fontSize:"12px", color:p.chg>0?"#9a4b2f":C.forestTint }}>{p.chg>0?"▲":"▼"} {fmt$(Math.abs(p.chg))} since {fmtMonth(p.since)}</div>}
                   </div>
                 </button>
@@ -4793,7 +4793,7 @@ const BottlePricesPage = () => {
                       <td style={{ padding:"7px 0", color:C.forestDk }}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer" style={{ color:C.forestDk }}>{s.name}</a> : s.name}</td>
                       <td style={{ padding:"7px 8px", color:C.textLight }}>{PRICE_KIND[s.kind]}</td>
                       <td style={{ padding:"7px 8px", color:C.textLight }}>{s.cadence}</td>
-                      <td style={{ padding:"7px 0", textAlign:"right", color:s.stale?C.goldDk:C.textMid }}>{s.effective ? `Effective ${fmtMonth(s.effective)}` : ""}{s.stale ? " (couldn't refresh)" : ""}</td>
+                      <td style={{ padding:"7px 0", textAlign:"right", color:s.stale?C.goldDk:C.textMid }}>{s.effective ? `${s.kind === "wholesale" ? "Sales through" : "Effective"} ${fmtMonth(s.effective)}` : ""}{s.stale ? " (couldn't refresh)" : ""}</td>
                     </tr>
                   ))}
                 </tbody>
