@@ -32,6 +32,10 @@ STATES = {
                page="https://abs.utah.gov/vendors/monthly-price-books/"),
     "ID": dict(name="Idaho", kind="retail", cadence="Monthly",
                page="https://liquor.idaho.gov/"),
+    "OR": dict(name="Oregon", kind="retail", cadence="Monthly",
+               page="https://www.oregon.gov/olcc/liquor/pages/default.aspx"),
+    "VT": dict(name="Vermont", kind="retail", cadence="Monthly list + monthly sales",
+               page="https://www.802spirits.com/"),
     "IA": dict(name="Iowa", kind="wholesale", cadence="Monthly (last 30 days of sales)",
                page="https://data.iowa.gov/catalog/dataset/1075"),
 }
@@ -128,6 +132,33 @@ def fetch_id(raw=None):
     t = pdf_text(data)
     return parsers.parse_id(t), dict(url=url, effective=first_date(t, r"Effective (\d\d/\d\d/\d\d)", "%m/%d/%y"))
 
+def fetch_or(raw=None):
+    url = "https://www.olcc.state.or.us/pdfs/category_price_list.pdf"
+    data = open(f"{raw}/or_category.pdf", "rb").read() if raw else get(url).content
+    t = pdf_text(data)
+    eff = first_date(t, r"Price List by Category\n([A-Z][a-z]+ \d{4})", "%B %Y")
+    return parsers.parse_or(t), dict(url=url, effective=eff)
+
+def fetch_vt(raw=None):
+    if raw: data, url = open(f"{raw}/vt_complete.pdf", "rb").read(), ""
+    else:
+        # Vermont posts each month's list on a page named after the month, e.g.
+        # /document/october-2026-802spirits-complete-price-list; try the newest first.
+        today = dt.date.today(); data = url = None
+        for back in range(0, 4):
+            y, m = today.year + (today.month - 1 - back) // 12, (today.month - 1 - back) % 12 + 1
+            page = f"https://www.802spirits.com/document/{dt.date(y, m, 1):%B}-{y}-802spirits-complete-price-list".lower()
+            try:
+                url = page_links(page, r"CompletePriceList.*\.pdf")[0]; data = get(url).content; break
+            except Exception:
+                continue
+        if not data: raise RuntimeError("Vermont complete price list not found for the last four months")
+    rows = parsers.parse_vt(data)
+    t = pdf_text(data)
+    m = re.search(r"Complete Price List\n([A-Z][a-z]+ \d{4})", t)
+    eff = dt.datetime.strptime(m.group(1), "%B %Y").date().isoformat() if m else None
+    return rows, dict(url=url, effective=eff)
+
 def fetch_ia(raw=None):
     if raw: text = open(f"{raw}/ia_30d_whiskey.csv").read(); url = ""
     else:
@@ -138,13 +169,14 @@ def fetch_ia(raw=None):
     dates = re.findall(r",(\d{4}-\d\d-\d\d),", text)
     return rows, dict(url=STATES["IA"]["page"], effective=max(dates) if dates else None)
 
-FETCHERS = dict(VA=fetch_va, NC=fetch_nc, PA=fetch_pa, MI=fetch_mi, UT=fetch_ut, ID=fetch_id, IA=fetch_ia)
+FETCHERS = dict(VA=fetch_va, NC=fetch_nc, PA=fetch_pa, MI=fetch_mi, UT=fetch_ut, ID=fetch_id,
+                OR=fetch_or, VT=fetch_vt, IA=fetch_ia)
 
 # ── shaping the output ────────────────────────────────────────────────────────
 SMALL = {"Of", "The", "And", "In", "On", "A", "For", "With", "De", "Du", "La", "Le", "Da", "Y"}
 def tidy(name, state):
     n = re.sub(r"\s*\((?:PSB|BTB|LOCAL[^)]*|NCABC[^)]*)\)", "", name).strip()
-    if state in ("MI", "UT", "ID", "IA") or n.isupper():
+    if state in ("MI", "UT", "ID", "IA", "OR") or n.isupper():
         words = []
         for i, w in enumerate(n.lower().split()):
             if re.match(r"^\d+(yr|y)$", w): w = re.sub(r"(yr|y)$", " Year", w)
@@ -156,6 +188,7 @@ def tidy(name, state):
         n = " ".join(words)
         n = re.sub(r"\bBbn\b", "Bourbon", n); n = re.sub(r"\bSngl\b", "Single", n)
         n = re.sub(r"\bBrr?l\b", "Barrel", n); n = re.sub(r"\bStrt\b", "Straight", n)
+        n = re.sub(r"\bS/b\b", "Single Barrel", n); n = re.sub(r"\bSbs\b", "Single Barrel Select", n)
     n = re.sub(r"(\d+)\s*Y\b", r"\1 Year", n)
     n = re.sub(r"\s*-\s*(\d+ Year)", r" \1", n)
     return re.sub(r"\s+", " ", n).strip(" -")
@@ -200,7 +233,7 @@ def build(raw=None, only=None):
     history = json.load(open(HISTORY)) if os.path.exists(HISTORY) else {}
     month = today[:7]
     seen_ids = set()
-    out, order = [], {"VA": 0, "NC": 1, "PA": 2, "ID": 3, "MI": 4, "UT": 5, "IA": 6}
+    out, order = [], {"VA": 0, "NC": 1, "PA": 2, "VT": 3, "ID": 4, "OR": 5, "MI": 6, "UT": 7, "IA": 8}
     for p in products:
         if p.size < 375: continue
         retail = [x for x in p.rows if x["state"] != "IA"]

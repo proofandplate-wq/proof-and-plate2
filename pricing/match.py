@@ -21,7 +21,7 @@ ABBR = {
     "ed": "edition", "edtn": "edition", "fp": "full proof", "bp": "barrel proof", "cs": "cask strength",
     "pf": "proof", "prf": "proof", "pr": "proof", "blk": "black", "lbl": "label", "slct": "select",
     "sel": "select", "selct": "select", "orig": "original", "st": "saint", "mt": "mount",
-    "bib": "bottled in bond", "bonded": "bottled in bond", "w": "", "and": "", "the": "", "of": "",
+    "bib": "bottled in bond", "bonded": "bottled in bond", "bob": "bottled in bond", "w": "", "and": "", "the": "", "of": "",
     "co": "", "company": "", "distillery": "", "distilling": "", "distillers": "", "brand": "",
     "malt": "malt", "scotch": "scotch", "jd": "jack daniels", "ow": "old weller",
 }
@@ -33,13 +33,15 @@ NOISE = {"bourbon", "whiskey", "straight", "kentucky", "tennessee", "american", 
 IMPORT_NOISE = {"scotch", "singlemalt", "single", "malt", "blended", "irish", "canadian", "japanese", "islay",
                 "speyside", "highland", "lowland", "campbeltown", "suntory"}
 IMPORT_RX = re.compile(r"scotch|single malt|irish|japan|canad|islay|speyside|highland|whisky", re.I)
-PICK_RX = re.compile(r"\b(btb|psb|barrel select|sazerac barrel select|fwgs exclusive|personal selection|"
+PICK_RX = re.compile(r"\b(btb|psb|sbs|barrel select|sazerac barrel select|fwgs exclusive|personal selection|"
                      r"private barrel|private selection|store pick|buy the barrel|barrel pick|"
                      r"distillers? pick|private select|ncabc|nc abc|selected by)\b", re.I)
 
 def tokens(name):
     s = name.lower()
     s = re.sub(r"\([^)]*\)", " ", s)                       # (BTB) (LOCAL-ID) etc.
+    s = re.sub(r"\bs/b\b", " single barrel ", s)
+    s = re.sub(r"\bsbs\b", " single barrel select ", s)
     s = s.replace("&", " and ").replace("'", "").replace("’", "").replace(".", " ")
     s = re.sub(r"(\d+)\s*(y|yr|yrs|year|years|yo)\b", r"\1 year", s)
     s = re.sub(r"(\d+)\s*(pf|proof)\b", r"\1 proof", s)
@@ -101,7 +103,7 @@ def compatible(p, r, rcore, rnums, rpick):
     return score
 
 def group(rows, threshold=92):
-    order = {"VA": 0, "NC": 1, "PA": 2, "ID": 3, "MI": 4, "IA": 5, "UT": 6}   # cleanest names first
+    order = {"VA": 0, "NC": 1, "PA": 2, "VT": 3, "ID": 4, "OR": 5, "MI": 6, "IA": 7, "UT": 8}   # cleanest names first
     rows = sorted(rows, key=lambda r: order.get(r["state"], 9))
     by_size = {}
     for r in rows:

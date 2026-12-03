@@ -14,7 +14,7 @@ NOT_WHISKEY_RX = re.compile(
     r"cream\b|liqueur|liquor\b|cordial|\bbeer\b|\bale\b|stout|\bipa\b|lager|seltzer|cocktail|"
     r"\brtd\b|\bcan\b|cans\b|coffee|nog\b|ball cream|barbecue|bbq|sauce|candle|chocolate|"
     r"glass(es)?\b|gift set|\bw/|with \d|tumbler|flask|shaker|\bmini(s)?\b|\d+pk\b|\d+ ?pack|"
-    r"variety|sampler|tasting set|maple syrup|honey (?!cask)|cinnamon|apple|peach|cherry|"
+    r"variety|sampler|tasting set|maple syrup|honey\b(?! cask)|cinnamon|apple|peach|cherry|kentucky fire|blackberry|\bfire\b|orange|red stag|peanut butter|pickle|"
     r"pecan|vanilla(?! bean finish)|salted caramel|butterscotch|fireball|jalapeno|"
     r"(?<!no )flavou?red", re.I)
 
@@ -190,3 +190,50 @@ def parse_ia(csv_text):
             a["date"], a["price"] = r["ordered_on"], money(r["state_bottle_retail"])
     return [row("IA", k, re.sub(r"^HA ", "", a["name"]), a["size"], None, a["price"], cat=a["cat"], sold30=a["sold"])
             for k, a in agg.items() if a["price"]]
+
+# ── Oregon (monthly PDF, price list by category) ──────────────────────────────
+OR_RX = re.compile(r"^(\w{4,7}) (\d{11}) (?:\S{1,3} )?(.+?) ([\d.]+ (?:ML|L)|LITER) (?:(\d+) YRS? )?([\d.]+) "
+                   r"\$([\d,]+\.\d\d) \$([\d,]+\.\d\d)")
+OR_WHISKEY_SECTIONS = re.compile(r"WHISK|BOURBON|SCOTCH|RYE|IRISH|CANADIAN|TENNESSEE", re.I)
+def parse_or(pdf_text):
+    out, section = [], ""
+    for line in pdf_text.splitlines():
+        line = line.strip()
+        m = OR_RX.match(line)
+        if not m:
+            if line.isupper() and not re.search(r"\d|OREGON LIQUOR|PRICE LIST", line): section = line
+            continue
+        code, upc, name, size, age, proof, unit, case = m.groups()
+        if not OR_WHISKEY_SECTIONS.search(section) or "FLAVORED" in section: continue
+        if NOT_WHISKEY_RX.search(name): continue
+        size = "1000ML" if size == "LITER" else size
+        out.append(row("OR", code, name, size_ml(size), num(proof), money(unit), cat=section))
+    return out
+
+# ── Vermont (monthly PDF; names wrap onto a second line) ──────────────────────
+VT_RX = re.compile(r"^(\d{6}) (.+?) ((?:\d+/)?[\d.]+(?:ML|L)|LITER) ([\d,]+\.\d\d) ([\d,]+\.\d\d) ([\d,]+\.\d\d) ([\d.]+) (.+)$")
+def parse_vt(pdf_bytes):
+    import pdfplumber
+    out, section, last = [], "", None
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for pg in pdf.pages:
+            for ln in pg.extract_text_lines(y_tolerance=1, return_chars=True):
+                text = ln["text"].strip()
+                if sum("Bold" in c["fontname"] for c in ln["chars"]) > len(ln["chars"]) / 2:
+                    section, last = text, None; continue
+                m = VT_RX.match(text)
+                if m:
+                    code, name, size, reg, sale, save, proof, status = m.groups()
+                    name = re.sub(r"(\s+(?:\d+/)?[\d.]+(?:ML|L))+$", "", name)
+                    if "/" in size: last = None; continue                     # multipacks
+                    last = row("VT", code, name, size_ml("1000ML" if size == "LITER" else size),
+                               num(proof), money(reg), sale=money(sale) if money(sale) < money(reg) else None,
+                               cat=section)
+                    if section.startswith("Whiskey"): out.append(last)
+                    continue
+                # a continuation line holds the rest of the previous name, then the size again
+                if last is not None and not re.match(r"^(Vermont 802Spirits|Code |Price$|[A-Z][a-z]+ \d{4}$)", text):
+                    extra = re.sub(r"\s*((?:\d+/)?[\d.]+(?:ML|L)|LITER)$", "", text).strip()
+                    if extra: last["name"] = f'{last["name"]} {extra}'
+                    last = None
+    return [r for r in out if not NOT_WHISKEY_RX.search(r["name"])]
